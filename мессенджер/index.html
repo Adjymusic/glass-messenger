@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title>Glass Messenger — современный мессенджер в стиле Glassmorphism</title>
+    <meta name="description" content="Glass Messenger: стильный мессенджер с лентой новостей, чатами и верифицированными профилями." />
+    
+    <!-- SVG-фавиконка (не нужен отдельный файл) -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'>💬%3C/text%3E%3C/svg%3E" type="image/svg+xml" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Декоративные пятна для Glassmorphism -->
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+
+    <!-- ЭКРАН АВТОРИЗАЦИИ -->
+    <section class="auth-wrap" id="authScreen">
+      <div class="auth-card glass">
+        <div class="auth-logo">Glass <span>Messenger</span></div>
+        <div class="auth-sub" id="authSubtitle">Войдите по номеру телефона</div>
+
+        <div class="auth-step" id="authStepPhone">
+          <input 
+            type="tel" 
+            id="authPhone" 
+            class="auth-input-lg" 
+            placeholder="+7 (___) ___-__-__" 
+            autocomplete="tel" 
+            maxlength="17"
+          />
+          <button class="btn-primary auth-btn" id="authPhoneNext">Получить код</button>
+        </div>
+
+        <div class="auth-step" id="authStepCode" hidden>
+          <div class="auth-hint">
+            Код отправлен на <b id="authPhoneEcho"></b>
+            <span class="demo-code">демо-код: <b id="authCodeDemo"></b></span>
+          </div>
+          <input 
+            type="text" 
+            id="authCode" 
+            class="auth-input-lg code-input" 
+            inputmode="numeric" 
+            maxlength="4" 
+            placeholder="• • • •" 
+            autocomplete="one-time-code"
+          />
+          <button class="btn-primary auth-btn" id="authCodeNext">Продолжить</button>
+          <button class="btn-ghost auth-btn" id="authBackToPhone">Изменить номер</button>
+        </div>
+
+        <div class="auth-step" id="authStepRegister" hidden>
+          <div class="auth-hint">Расскажите о себе — это увидят другие пользователи</div>
+          <input type="text" id="authRegName" class="auth-input-lg" placeholder="Имя и фамилия" />
+          <input type="text" id="authRegNick" class="auth-input-lg" placeholder="Ник (без @)" />
+          <button class="btn-primary auth-btn" id="authRegDone">Создать аккаунт</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+    <div class="app" id="app" hidden>
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <div class="logo">Glass <span>Messenger</span></div>
+        </div>
+        
+        <nav class="nav">
+          <button class="nav-item active" data-view="news" title="Лента новостей">📰 <span class="nav-label">Новости</span></button>
+          <button class="nav-item" data-view="messages" title="Личные сообщения">💬 <span class="nav-label">Сообщения</span><span class="nav-badge" id="navMsgBadge" hidden>0</span></button>
+          <button class="nav-item" data-view="friends" title="Друзья и подписки">👥 <span class="nav-label">Друзья</span></button>
+          <button class="nav-item" data-view="settings" title="Настройки">⚙️ <span class="nav-label">Настройки</span></button>
+        </nav>
+
+        <div class="sidebar-footer" id="sidebarProfile" role="button" tabindex="0">
+          <div class="mini-avatar" id="sidebarAvatar"><span id="sidebarAvatarText"></span></div>
+          <div class="footer-info">
+            <strong id="sidebarName"></strong>
+            <small id="sidebarNick"></small>
+          </div>
+          <span class="online-dot" title="в сети"></span>
+        </div>
+      </aside>
+
+      <main class="main-area">
+
+        <!-- НОВОСТИ -->
+        <section class="view" id="view-news">
+          <h1 class="view-title">Новости</h1>
+          <div class="tag-filter glass" id="tagFilter" hidden>
+            <span class="tag-filter-label">Тег: <b id="tagFilterName"></b></span>
+            <button class="btn-ghost small" id="tagFilterReset">✕ Сбросить</button>
+          </div>
+
+          <section class="composer glass compact-composer">
+            <textarea id="composerText" rows="2" placeholder="Что нового?"></textarea>
+            <div class="gallery-preview" id="composerGallery" hidden></div>
+            <div class="post-tag-chips" id="composerTagChips"></div>
+            
+            <div class="composer-actions">
+              <button class="tool-btn big" id="composerEmojiBtn" title="Эмодзи">😊</button>
+              <button class="tool-btn big" id="composerPhotoBtn" title="Фото">📷</button>
+              <input type="file" id="composerFile" accept="image/*" multiple hidden />
+              
+              <span class="spacer"></span>
+              
+              <input type="text" id="composerTagInput" placeholder="#тег" maxlength="20" />
+              <label class="switch tiny" title="Отложить публикацию">
+                <input type="checkbox" id="scheduleToggle" /><span class="slider"></span>
+              </label>
+              <input type="datetime-local" id="scheduleTime" hidden />
+              
+              <button class="btn-primary" id="publishBtn">Опубликовать</button>
+            </div>
+          </section>
+
+          <div class="posts" id="newsFeed"></div>
+        </section>
+
+        <!-- СООБЩЕНИЯ -->
+        <section class="view" id="view-messages" hidden>
+          <div class="msg-seg">
+            <button class="seg-btn active" id="segChatsBtn">💬 Чаты</button>
+            <button class="seg-btn" id="segFavBtn">⭐ Избранное</button>
+          </div>
+
+          <div class="messenger" id="messengerWrap">
+            <aside class="chat-list glass" id="chatList"></aside>
+            <section class="chat-window glass">
+              <div class="chat-head" id="chatHead"></div>
+              <div class="chat-body" id="chatBody"></div>
+              <div class="chat-input-row">
+                <button class="tool-btn big" id="emojiBtn" title="Эмодзи">😊</button>
+                <input type="text" id="msgInput" placeholder="Написать сообщение…" autocomplete="off" />
+                <button class="btn-primary send-btn" id="sendBtn" title="Отправить">➤</button>
+              </div>
+            </section>
+          </div>
+
+          <div id="favPanel" hidden>
+            <section class="composer glass compact-composer">
+              <textarea id="favText" rows="2" placeholder="Заметка для себя…"></textarea>
+              <div class="gallery-preview" id="favGallery" hidden></div>
+              <div class="composer-actions">
+                <button class="tool-btn big" id="favEmojiBtn" title="Эмодзи">😊</button>
+                <button class="tool-btn big" id="favPhotoBtn" title="Фото">📷</button>
+                <input type="file" id="favFile" accept="image/*" multiple hidden />
+                <span class="spacer"></span>
+                <button class="btn-primary" id="favAddBtn">Сохранить</button>
+              </div>
+            </section>
+            <div class="posts" id="favList"></div>
+          </div>
+        </section>
+
+        <!-- ДРУЗЬЯ -->
+        <section class="view" id="view-friends" hidden>
+          <h1 class="view-title">Друзья</h1>
+          <input type="text" id="friendSearch" class="search-input" placeholder="Поиск по имени или нику…" autocomplete="off" />
+          <div class="friends-list" id="friendsList"></div>
+        </section>
+
+        <!-- ПРОФИЛЬ (СВОЙ) -->
+        <section class="view" id="view-profile" hidden>
+          <div class="banner" id="banner">
+            <div class="banner-pattern"></div>
+            <button class="photo-btn" id="bannerPhotoBtn" title="Загрузить фото обложки">📷</button>
+            <input type="file" id="bannerFile" accept="image/*" hidden />
+            <button class="edit-btn" id="editProfileBtn">✏️ Редактировать</button>
+          </div>
+
+          <div class="profile-top">
+            <div class="avatar-wrap">
+              <div class="avatar avatar-glow" id="profileAvatar"><span id="profileAvatarText"></span></div>
+              <button class="photo-btn avatar-photo-btn" id="avatarPhotoBtn" title="Загрузить фото профиля">📷</button>
+              <input type="file" id="avatarFile" accept="image/*" hidden />
+            </div>
+            <div class="profile-info glass">
+              <div class="name-row">
+                <h2 class="user-name" id="userName"></h2>
+                <span id="myVerifiedSlot"></span>
+              </div>
+              <div class="user-nick" id="userNick"></div>
+              <div class="status-chip">
+                <span id="statusEmoji"></span>
+                <span id="statusText"></span>
+              </div>
+              <p class="bio" id="userBio"></p>
+              <div class="tags-row" id="tagsRow"></div>
+              
+              <div class="info-rows">
+                <div class="info-row"><span>📍 Город</span><b id="infoCity"></b></div>
+                <div class="info-row"><span>🎂 Дата рождения</span><b id="infoBirth"></b></div>
+                <div class="info-row"><span>🌐 Сайт</span><a id="infoSite" class="site-link" target="_blank" rel="noopener noreferrer">—</a></div>
+              </div>
+
+              <div class="stats-row">
+                <div class="stat"><strong id="statPosts">0</strong><span>постов</span></div>
+                <div class="stat"><strong id="statFriends">0</strong><span>друзей</span></div>
+              </div>
+
+              <div class="profile-actions">
+                <button class="btn-ghost small" id="shareBtn">🔗 Поделиться</button>
+                <button class="btn-ghost small" id="copyNickBtn">📋 Копировать ник</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- РЕДАКТИРОВАНИЕ ПРОФИЛЯ -->
+          <section class="edit-panel glass" id="editPanel" hidden>
+            <h3>Редактировать профиль</h3>
+            <div class="edit-grid">
+              <input type="text" id="editName" placeholder="ФИО" />
+              <input type="text" id="editNick" placeholder="Ник (без @)" />
+              <input type="date" id="editBirth" />
+              <input type="text" id="editCity" placeholder="Город" />
+            </div>
+            <textarea id="editBio" rows="3" placeholder="Биография"></textarea>
+            <div class="edit-grid">
+              <input type="text" id="editStatusText" placeholder="Статус (текст)" />
+              <input type="text" id="editStatusEmoji" placeholder="Эмодзи статуса" maxlength="4" />
+            </div>
+            <input type="text" id="editSite" placeholder="Сайт, например glassmessenger.dev" />
+
+            <div class="edit-label">Интересы (Enter — добавить)</div>
+            <div class="tag-editor-row">
+              <input type="text" id="editTagInput" placeholder="Например: Дизайн" />
+              <button class="btn-ghost" id="addProfileTagBtn">+ Добавить</button>
+            </div>
+            <div class="tag-editor" id="tagEditor"></div>
+
+            <div class="edit-label">Обложка профиля</div>
+            <div class="photo-tools">
+              <button class="btn-ghost" id="pickBannerBtn">📷 Загрузить фото</button>
+              <button class="btn-ghost danger-ghost" id="removeBannerBtn">✕ Убрать фото</button>
+              <div class="photo-preview" id="bannerPreview"></div>
+            </div>
+            <div class="swatches" id="bannerSwatches"></div>
+
+            <div class="edit-label">Фото профиля (квадрат — лицо в центре)</div>
+            <div class="photo-tools">
+              <button class="btn-ghost" id="pickAvatarBtn">📷 Загрузить фото</button>
+              <button class="btn-ghost danger-ghost" id="removeAvatarBtn">✕ Убрать фото</button>
+              <div class="photo-preview round" id="avatarPreview"></div>
+            </div>
+            <div class="swatches" id="avatarSwatches"></div>
+
+            <div class="edit-label">Что показывать на странице</div>
+            <div class="setting-row">
+              <div><b>Дата рождения</b><small>Выключите, чтобы строка исчезла со страницы</small></div>
+              <label class="switch"><input type="checkbox" id="editHideBirth" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><b>Город</b><small>Выключите, чтобы строка исчезла со страницы</small></div>
+              <label class="switch"><input type="checkbox" id="editHideCity" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><b>Сайт</b><small>Выключите, чтобы строка исчезла со страницы</small></div>
+              <label class="switch"><input type="checkbox" id="editHideSite" /><span class="slider"></span></label>
+            </div>
+
+            <div class="edit-actions">
+              <button class="btn-primary" id="saveProfileBtn">Сохранить</button>
+              <button class="btn-ghost" id="cancelProfileBtn">Отмена</button>
+            </div>
+          </section>
+
+          <section class="composer glass compact-composer profile-composer">
+            <textarea id="composerTextP" rows="2" placeholder="Новый пост на вашей странице…"></textarea>
+            <div class="gallery-preview" id="composerGalleryP" hidden></div>
+            <div class="post-tag-chips" id="composerTagChipsP"></div>
+            <div class="composer-actions">
+              <button class="tool-btn big" id="composerEmojiBtnP" title="Эмодзи">😊</button>
+              <button class="tool-btn big" id="composerPhotoBtnP" title="Фото">📷</button>
+              <input type="file" id="composerFileP" accept="image/*" multiple hidden />
+              <span class="spacer"></span>
+                         <input type="text" id="composerTagInputP" placeholder="#тег" maxlength="20" />
+              <label class="switch tiny" title="Отложить публикацию">
+                <input type="checkbox" id="scheduleToggleP" /><span class="slider"></span>
+              </label>
+              <input type="datetime-local" id="scheduleTimeP" hidden />
+              <button class="btn-primary" id="publishBtnP">Опубликовать</button>
+            </div>
+          </section>
+
+          <h3 class="section-label">Мои посты</h3>
+          <div class="posts" id="profileFeed"></div>
+        </section>
+
+        <!-- СТРАНИЦА ДРУГОГО ПОЛЬЗОВАТЕЛЯ -->
+        <section class="view" id="view-user" hidden>
+          <button class="btn-ghost back-btn" id="userBackBtn">← Назад</button>
+          <div class="banner" id="userBanner"><div class="banner-pattern"></div></div>
+
+          <div class="profile-top">
+            <div class="avatar-wrap">
+              <div class="avatar" id="userAvatar"><span id="userAvatarText"></span></div>
+            </div>
+            <div class="profile-info glass">
+              <div class="name-row">
+                <h2 class="user-name" id="userPageName"></h2>
+                <span id="userVerifiedSlot"></span>
+              </div>
+              <div class="user-nick" id="userPageNick"></div>
+              <div class="status-chip">
+                <span id="userPageStatusEmoji"></span>
+                <span id="userPageStatusText"></span>
+              </div>
+              <p class="bio" id="userPageBio"></p>
+              <div class="tags-row" id="userPageTags"></div>
+
+              <div class="info-rows">
+                <div class="info-row"><span>📍 Город</span><b id="userCity"></b></div>
+                <div class="info-row"><span>🎂 Дата рождения</span><b id="userBirth"></b></div>
+                <div class="info-row"><span>🌐 Сайт</span><a id="userSite" class="site-link" target="_blank" rel="noopener noreferrer">—</a></div>
+              </div>
+
+              <div class="stats-row">
+                <div class="stat"><strong id="userStatPosts">0</strong><span>постов</span></div>
+                <div class="stat"><strong id="userStatFriends">0</strong><span>друзей</span></div>
+              </div>
+
+              <div class="profile-actions">
+                <button class="btn-primary" id="userMsgBtn">💬 Написать</button>
+                <button class="btn-ghost small danger-ghost" id="userBlockBtn">🚫 Заблокировать</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="section-label">Посты</h3>
+          <div class="posts" id="userFeed"></div>
+        </section>
+
+        <!-- НАСТРОЙКИ -->
+        <section class="view" id="view-settings" hidden>
+          <h1 class="view-title">Настройки</h1>
+
+          <!-- ПАНЕЛЬ ВЕРИФИКАЦИИ (видна только создателю) -->
+          <div class="settings glass" id="verifPanel" hidden>
+            <h3>✔ Верификация аккаунтов</h3>
+            <small class="muted">Только вы, создатель Glass Messenger, можете выдавать галочку.</small>
+
+            <div class="verif-rules">
+              <b>Жёсткие правила получения галочки:</b>
+              <ul>
+                <li>🎵 Музыкант — есть изданные треки или альбомы;</li>
+                <li>📝 Блогер — активный блог с регулярным контентом;</li>
+                <li>🎨 Художник / дизайнер — портфолио и узнаваемые работы;</li>
+                <li>🎬 Кинодеятель, актёр, видеоблогер;</li>
+                <li>🏅 Спортсмен, общественный деятель, эксперт в своей сфере.</li>
+              </ul>
+              <small class="muted">Правила неизменны. Если пользователь не подходит ни под один пункт — галочка не выдаётся. В спорных случаях решение остаётся за вами.</small>
+            </div>
+
+            <div class="edit-label">Цвет вашей галочки</div>
+            <div class="swatches small" id="verifPalette"></div>
+
+            <div class="edit-label">Кому выдать галочку</div>
+            <div id="verifUsers"></div>
+          </div>
+
+          <!-- ОСНОВНЫЕ НАСТРОЙКИ -->
+          <div class="settings glass">
+            <div class="setting-row">
+              <div><b>Аккаунт</b><small id="authAccountHint"></small></div>
+              <button class="btn-ghost danger-ghost" id="logoutBtn">Выйти</button>
+            </div>
+            <div class="setting-row">
+              <div><b>Светлая тема</b><small>Мягкая светлая палитра вместо тёмной</small></div>
+              <label class="switch"><input type="checkbox" id="themeToggle" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><b>Акцентный цвет</b><small>Оттенок кнопок, лайков и градиентов</small></div>
+              <div class="swatches small" id="accentSwatches"></div>
+            </div>
+            <div class="setting-row">
+              <div><b>Уведомления</b><small>Звук и всплывающие оповещения</small></div>
+              <label class="switch"><input type="checkbox" id="notifToggle" checked /><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <!-- БЕЗОПАСНОСТЬ -->
+          <div class="settings glass blocked-block">
+            <h3>🛡 Безопасность и приватность</h3>
+            <small class="muted">Защита приложения и контроль ваших данных.</small>
+            <div class="setting-row">
+              <div><b>Скрывать статус «в сети»</b><small>Индикатор активности исчезает из меню</small></div>
+              <label class="switch"><input type="checkbox" id="hideOnlineToggle" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div><b>Удалить аккаунт</b><small>Полное удаление всех данных с этого устройства</small></div>
+              <button class="btn-ghost danger-ghost" id="deleteAccBtn">Удалить</button>
+            </div>
+          </div>
+
+          <!-- ЗАБЛОКИРОВАННЫЕ -->
+          <div class="settings glass blocked-block" id="blockedBlock">
+            <h3>🚫 Заблокированные пользователи</h3>
+            <small class="muted">Заблокированные не пишут вам и не видны в ленте новостей.</small>
+            <div id="blockedUsers"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ПРОСМОТР ФОТО (ЛАЙТБОКС) -->
+    <section class="lightbox" id="lightbox" hidden>
+      <button class="lb-close" id="lbCloseBtn">✕</button>
+      <button class="lb-nav prev" id="lbPrevBtn">‹</button>
+      <img id="lbImage" src="" alt="Фото" />
+      <button class="lb-nav next" id="lbNextBtn">›</button>
+      <div class="lb-caption" id="lbCaption"></div>
+    </section>
+
+    <div class="emoji-popup glass" id="emojiPopup" hidden></div>
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
